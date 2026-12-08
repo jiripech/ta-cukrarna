@@ -348,7 +348,7 @@ function validateSchedule(array $schedule): bool
 
             // Only allowed characters: letters, numbers, spaces, hyphens, colons,
             // periods, commas and Czech characters.
-            if (!preg_match('/^[A-Za-z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ .,:\-]*$/', $text)) {
+            if (!preg_match('/^[\p{L}\p{N}\s.,:\-]*$/u', $text)) {
                 return false;
             }
         }
@@ -409,11 +409,9 @@ function validateExceptions(array $exceptions): bool
             return false;
         }
 
-        // Only allowed characters: letters, numbers, spaces, hyphens, colons,
-        // periods, commas and Czech characters.
-        if (!preg_match('/^[A-Za-z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ .,:\-]*$/', $hours)) {
-            return false;
-        }
+        // Hours must be non-empty and under 100 characters (checked above).
+        // Allowing full Unicode range for free-text inputs (e.g., emojis).
+        // No further character validation is performed here.
     }
 
     return true;

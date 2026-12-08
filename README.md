@@ -18,12 +18,12 @@ sends a PDF link via email with tri-lingual support.
 - **🇨🇿 Czech Language** - Localized content and metadata
 - **🎯 SEO Optimized** - Comprehensive meta tags
 - **🍰 Bakery Focus** - Tailored for food business
-- **⏰ Opening Hours** - Admin-configurable weekly schedule with date exceptions
-  (holidays, special days). Stored in `public/holiday.jsonc`, editable via admin
-  form at `/admin/`. Supports summer/winter schedules and exact-date exceptions
-  that override the weekly schedule for the current day. Upcoming weekday
-  exceptions are displayed inline in their respective day rows with a
-  "(výjimka)" label.
+- **⏰ Opening Hours** - Admin-configurable weekly schedule with date
+  exceptions, supporting full Unicode range (including emojis). Stored in
+  `public/holiday.jsonc`, editable via admin form at `/admin/`. Supports
+  summer/winter schedules and exact-date exceptions that override the weekly
+  schedule for the current day. Upcoming weekday exceptions are displayed inline
+  in their respective day rows with a "(výjimka)" label.
 - **🎄 Christmas Promo** - Seasonal promotional block (id="promo") displayed on
   all devices until December 20, featuring a "Vánoce" heading and a
   call-to-action button linking to the Christmas shop (vánoční cukroví a

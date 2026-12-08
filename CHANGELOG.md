@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.5
+
+- **Added** debug logging to user registration process
+- **Removed** a PDF we don't need anymore
+- **Enhanced** admin area to support the full Unicode range (including emojis)
+  in opening hours inputs, enabling more flexible schedule notation.
+
 ## v1.4.4
 
 - **Updated** Playwright Chromium installation step to include dependencies

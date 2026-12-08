@@ -251,6 +251,8 @@ function handleValidateToken(): void
         $_SESSION['reg_verified'] = true;
     }
 
+    logEvent('validate_token_debug', ['passwordRequired' => $passwordRequired]);
+    
     jsonResponse([
         'valid' => true,
         'username' => $row['username'],

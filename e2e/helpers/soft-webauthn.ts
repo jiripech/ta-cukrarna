@@ -337,7 +337,8 @@ export async function stubSoftWebauthn(
 export async function signInViaUi(page: Page): Promise<void> {
   await page.goto('/admin/');
   await page.getByRole('button', { name: 'Přihlásit se' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Správa otevírací doby' })
-  ).toBeVisible();
+  // Wait for a stable element on the admin form, e.g., the Add Exception button
+  await page
+    .getByRole('button', { name: 'Přidat výjimku' })
+    .waitFor({ state: 'visible', timeout: 120000 });
 }

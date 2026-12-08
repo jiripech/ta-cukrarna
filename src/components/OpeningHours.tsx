@@ -282,10 +282,9 @@ export default function OpeningHours() {
     if (exception) {
       // Empty string = closed; non-standard format = show as-is but in red
       const isClosed = exception.hours === '';
-      const isStandard = hourPattern.test(exception.hours);
       return {
         text: isClosed ? 'Zavřeno' : exception.hours,
-        closed: isClosed || !isStandard,
+        closed: isClosed,
         hasException: true,
       };
     }
