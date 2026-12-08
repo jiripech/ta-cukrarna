@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4.7
+
+- **Updated** timeout in 'should auto-hide the version footer after 7 seconds'
+  test, so it does not fail when the self-hosted runner is occupied by something
+  else
+- **Updated** tests to skip non-Chromium browsers and add Docker backend
+  requirement
+
 ## v1.4.6
 
 - **Resolved** npm audit issues by removing 5 and updating 2 packages

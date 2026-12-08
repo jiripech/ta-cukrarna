@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Mobile version footer', () => {
-  test('should auto-hide the version footer after 7 seconds', async ({
+  test('should auto-hide the version footer after few seconds', async ({
     page,
     browserName,
   }) => {
@@ -42,7 +42,7 @@ test.describe('Mobile version footer', () => {
     // Wait for visible class (with polling for hydration timing)
     await expect(async () => {
       await expect(footer).toHaveClass(/visible/, { timeout: 1000 });
-    }).toPass({ timeout: 10000 });
+    }).toPass({ timeout: 15000 });
 
     // Wait for a bit more than 7 seconds (7000ms duration)
     // We expect the visibility class to be removed

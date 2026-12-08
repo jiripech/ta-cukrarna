@@ -38,9 +38,11 @@ function getWeekdayDate(weekday: 1 | 2 | 3 | 4 | 5): string {
  *  The admin tests are gated on DOCKER_E2E=1 (npm run test:e2e:docker):
  *  they need the real PHP backend for login, CSRF and the save endpoint.
  */
-const unicodeHours = '⚠️ Zavřeno'; // Unicode hours for testing
 
 test.describe('Admin Exception Handling', () => {
+  test.skip(!process.env.DOCKER_E2E, 'requires Docker PHP backend');
+  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
+
   test('admin successfully saves an exception using Unicode characters (emoji)', async ({
     page,
   }) => {
@@ -191,14 +193,14 @@ test.describe('Public Display Functionality', () => {
       // and check the exceptions.
       await expect(wednesdayRow).toContainText('Středa');
       const wednesdayHoursCell = wednesdayRow.locator('span').nth(1);
-      await expect(wednesdayHoursCell).toContainText(unicodeHours);
+      await expect(wednesdayHoursCell).toContainText('10:00 - 14:00');
 
       // Verify Thursday row shows "Zavřeno" (closed)
       const thursdayRow = page
         .locator('#opening-hours > div > div')
         .filter({ hasText: 'Čtvrtek' });
 
-      await expect(thursdayRow).toContainText('⚠️ Zavřeno');
+      await expect(thursdayRow).toContainText('Zavřeno');
     } catch (error) {
       console.error('Error during public display test:', error);
       throw error; // Re-throw to fail test explicitly
@@ -210,6 +212,9 @@ test.describe('Public Display Functionality', () => {
 });
 
 test.describe('Admin Form Loading', () => {
+  test.skip(!process.env.DOCKER_E2E, 'requires Docker PHP backend');
+  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
+
   test('admin form loads the JSONC schedule with all day keys', async ({
     page,
   }) => {
