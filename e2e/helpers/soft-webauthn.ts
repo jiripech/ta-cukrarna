@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 /**
  * Software WebAuthn authenticator for the Docker PHP test container.

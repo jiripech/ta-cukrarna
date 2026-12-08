@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 import { test, expect } from '@playwright/test';
 import {
   loadTestCredentials,
-  resetPasskeyCounter,
   signInViaUi,
   stubSoftWebauthn,
 } from './helpers/soft-webauthn';
@@ -40,7 +39,6 @@ function getWeekdayDate(weekday: 1 | 2 | 3 | 4 | 5): string {
  *  they need the real PHP backend for login, CSRF and the save endpoint.
  */
 const unicodeHours = '⚠️ Zavřeno'; // Unicode hours for testing
-const EXCEPTION_DATE = '2026-01-09';
 
 test.describe('Admin Exception Handling', () => {
   test('admin successfully saves an exception using Unicode characters (emoji)', async ({
@@ -169,6 +167,7 @@ test.describe('Public Display Functionality', () => {
     });
 
     try {
+      writeFileSync(docrootJsonc, modifiedContent);
       await page.goto('/');
       await page.waitForLoadState('networkidle');
 

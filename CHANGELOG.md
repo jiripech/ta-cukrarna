@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.6
+
+- **Resolved** npm audit issues by removing 5 and updating 2 packages
+- **Fixed** formatting of opening-hours.jsonc
+
 ## v1.4.5
 
 - **Added** debug logging to user registration process

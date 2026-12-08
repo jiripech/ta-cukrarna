@@ -255,8 +255,6 @@ export default function OpeningHours() {
   const weekendException =
     exception && (exceptionDay === 0 || exceptionDay === 6) ? exception : null;
 
-  const hourPattern = /^[0-9]+:[0-9]+ - [0-9]+:[0-9]+$/;
-
   // Get the date for each weekday of the current week
   const weekdayDates: Record<WeekdayKey, string> = {
     pondeli: getWeekdayDate(1),

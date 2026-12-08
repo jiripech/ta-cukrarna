@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ta-cukrarna-v1.4.5';
+const CACHE_NAME = 'ta-cukrarna-v1.4.6';
 const urlsToCache = [
   '/',
   '/icon.ico',
