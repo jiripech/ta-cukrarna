@@ -17,9 +17,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 3 : 0,
-  /* Opt out of parallel tests on CI, and serialize the Docker mode: the
-     seeded passkey's signature counter must strictly increase per login. */
-  workers: process.env.CI || process.env.DOCKER_E2E ? 1 : undefined,
+  /* Static CI specs are isolated; Docker specs share a passkey counter and
+     must remain serialized. */
+  workers: process.env.DOCKER_E2E ? 1 : process.env.CI ? 4 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

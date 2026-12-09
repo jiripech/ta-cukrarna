@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
           cache-dependency-path: |
             package-lock.json
@@ -54,17 +54,6 @@ jobs:
 
       - name: Check formatting
         run: npm run format:check
-
-      - name: Cache Next.js build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.npm
-            ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
-            ${{ runner.os }}-nextjs-
 
       - name: Build application
         env:
@@ -92,44 +81,8 @@ jobs:
       - name: Run E2E Tests
         run: npm run test:e2e
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: ta-cukrarna-build
-          path: |
-            out/
-            package.json
-            package-lock.json
-          retention-days: 1
-
-      - name: Upload Playwright Report
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
-
-  deploy:
-    name: Deploy to VPS
-    needs: ci
-    runs-on: self-hosted
-    if: startsWith(github.ref, 'refs/tags/v')
-    environment: production
-    permissions:
-      contents: read
-      actions: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: ta-cukrarna-build
-
       - name: Setup SSH agent
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           eval $(ssh-agent -a $SSH_AUTH_SOCK)
           ssh-add - <<< "${{ secrets.VPS_SSH_KEY }}"
@@ -138,6 +91,7 @@ jobs:
           SSH_AUTH_SOCK: /tmp/ssh_agent.sock
 
       - name: Diagnostic - Verify Secrets (Secure)
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -148,6 +102,7 @@ jobs:
           if [ -z "${{ secrets.VPS_SSH_KEY }}" ]; then echo "❌ VPS_SSH_KEY is MISSING"; else echo "✅ VPS_SSH_KEY is present"; fi
 
       - name: Add server to known hosts
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
         run: |
@@ -157,6 +112,7 @@ jobs:
           echo "Host keys added for $VPS_HOST"
 
       - name: Create backup on VPS
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -166,7 +122,7 @@ jobs:
           ssh $VPS_USER@$VPS_HOST 'cp -r ./apps/website ./backups/website-backup-$(date +%Y%m%d-%H%M%S)'
 
       - name: Deploy to VPS
-        if: always()
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -185,6 +141,7 @@ jobs:
           echo "🎉 Static deployment finished!"
 
       - name: Ensure DB directory exists with correct permissions
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -192,6 +149,7 @@ jobs:
           ssh $VPS_USER@$VPS_HOST "mkdir -p ./apps/website/api/DB && chown "${VPS_USER}:www-data" ./apps/website/api/DB && chmod 2775 ./apps/website/api/DB"
 
       - name: Initialize SQLite database
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -199,6 +157,7 @@ jobs:
           ssh $VPS_USER@$VPS_HOST "php ./apps/website/api/DB/init.php"
 
       - name: Fix runtime file permissions
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -216,40 +175,27 @@ jobs:
           # be added back - the deploy user cannot run systemctl.
           ssh $VPS_USER@$VPS_HOST "touch ./apps/website/opening-hours.jsonc ./apps/website/api/DB/api-debug.log; chgrp www-data ./apps/website/opening-hours.jsonc ./apps/website/api/DB/api-debug.log ./apps/website/api/DB/passkeys.sqlite 2>/dev/null; chmod g+w ./apps/website/opening-hours.jsonc ./apps/website/api/DB/api-debug.log ./apps/website/api/DB/passkeys.sqlite 2>/dev/null; chmod g+w ./apps/website; true"
 
+      - name: Wait for deployment stabilization
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          echo "⏳ Waiting 3 seconds for deployment to stabilize..."
+          sleep 3
+
+      - name: Run deployment verification
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./scripts/verify-deployment.sh
+
       - name: Cleanup SSH agent
-        if: always()
+        if: always() && startsWith(github.ref, 'refs/tags/v')
         run: |
           if [ -n "$SSH_AGENT_PID" ]; then
             kill $SSH_AGENT_PID || true
           fi
 
-  verify:
-    name: Verify Deployment
-    needs: deploy
-    runs-on: self-hosted
-    if: startsWith(github.ref, 'refs/tags/v')
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Wait for deployment stabilization
-        run: |
-          echo "⏳ Waiting 30 seconds for deployment to stabilize..."
-          sleep 30
-
-      - name: Run deployment verification
-        run: ./scripts/verify-deployment.sh
-
-  cleanup:
-    name: Cleanup
-    needs: [deploy, verify]
-    runs-on: self-hosted
-    if: always() && startsWith(github.ref, 'refs/tags/v')
-    permissions: {}
-
-    steps:
-      - name: Finalize
-        run: echo "Deployment process finished."
+      - name: Upload Playwright Report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

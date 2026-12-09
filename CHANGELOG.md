@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.4.8
+
+### Deployment optimizations
+
+- **Removed** Next.js cache action (it consumed ~3.7 minutes but the clean build
+  took only 51 seconds)
+- **Merged** CI, deployment, and verification into one job, avoiding the
+  observed runner requeue.
+
+#### Setup-node
+
+- **Updated** Node.js version to 26 and streamlined deployment steps
+- **Added** npm caching
+
+#### E2E Tests
+
+- **Updated** worker configuration for CI (now use 4 workers)
+
 ## v1.4.7
 
 - **Updated** timeout in 'should auto-hide the version footer after 7 seconds'
