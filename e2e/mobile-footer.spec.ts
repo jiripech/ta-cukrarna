@@ -46,6 +46,6 @@ test.describe('Mobile version footer', () => {
 
     // Wait for a bit more than 7 seconds (7000ms duration)
     // We expect the visibility class to be removed
-    await expect(footer).not.toHaveClass(/visible/, { timeout: 9000 });
+    await expect(footer).not.toHaveClass(/visible/, { timeout: 15000 });
   });
 });

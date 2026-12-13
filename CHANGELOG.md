@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.9
+
+- **Increased** timeout for footer visibility check to ensure reliability
+
 ## v1.4.8
 
 ### Deployment optimizations
